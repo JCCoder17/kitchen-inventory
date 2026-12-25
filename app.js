@@ -16,8 +16,12 @@ const $ = id => document.getElementById(id);
 function openDB() {
   return new Promise((resolve, reject) => {
     // Keep the existing database name and version so locally saved items are preserved.
-    const request = indexedDB.open(DB, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('items', { keyPath: 'id' });
+    const request = indexedDB.open(DB, 2);
+    request.onupgradeneeded = event => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains('items')) database.createObjectStore('items', { keyPath: 'id' });
+      if (!database.objectStoreNames.contains('sessions')) database.createObjectStore('sessions', { keyPath: 'id' });
+    };
     request.onsuccess = () => { db = request.result; resolve(); };
     request.onerror = () => reject(request.error);
   });
@@ -36,6 +40,110 @@ function saveItem(item) {
     request.onerror = () => reject(request.error);
   });
 }
+
+function allSessions() {
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('sessions').objectStore('sessions').getAll();
+    request.onsuccess = () => resolve(request.result.sort((a, b) => b.createdAt - a.createdAt));
+    request.onerror = () => reject(request.error);
+  });
+}
+function saveSession(session) {
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('sessions', 'readwrite').objectStore('sessions').put(session);
+    request.onsuccess = resolve;
+    request.onerror = () => reject(request.error);
+  });
+}
+function formatDate(timestamp) {
+  return new Date(timestamp).toLocaleString(undefined, {
+    year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit'
+  });
+}
+async function startNewInventory() {
+  const items = await allItems();
+  if (!items.length) {
+    alert('There are no inventory items to start a new session with yet.');
+    return;
+  }
+  const confirmed = confirm(
+    `Save this inventory as a previous session and start a fresh count?\n\n` +
+    `${items.length} items and their current stock counts will be saved. ` +
+    `All current stock values will then become Uncounted. Item details and photos will stay in place.`
+  );
+  if (!confirmed) return;
+
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(['items', 'sessions'], 'readwrite');
+    const itemStore = tx.objectStore('items');
+    const sessionStore = tx.objectStore('sessions');
+    const snapshot = {
+      id: crypto.randomUUID(),
+      createdAt: Date.now(),
+      itemCount: items.length,
+      items: items
+    };
+    sessionStore.add(snapshot);
+    items.forEach(item => itemStore.put({ ...item, stock: null }));
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Inventory session was not saved.'));
+  });
+  await refresh();
+  alert('Previous inventory saved. A new uncounted inventory is ready.');
+}
+async function renderSessions() {
+  const sessions = await allSessions();
+  $('sessionsList').innerHTML = sessions.length ? sessions.map(session => {
+    const counted = session.items.filter(item => item.stock !== null).length;
+    return `<article class="session-card">
+      <div><strong>${escapeHTML(formatDate(session.createdAt))}</strong>
+      <small>${session.itemCount} saved items · ${counted} counted</small></div>
+      <button class="secondary restoreSessionBtn" data-id="${escapeHTML(session.id)}" type="button">Restore as current</button>
+    </article>`;
+  }).join('') : '<div class="empty">No previous inventory sessions yet. Start a new inventory to save the current count here.</div>';
+  document.querySelectorAll('.restoreSessionBtn').forEach(button => {
+    button.onclick = () => restoreSession(button.dataset.id);
+  });
+}
+async function restoreSession(id) {
+  const session = (await allSessions()).find(entry => entry.id === id);
+  if (!session) return;
+  const current = await allItems();
+  const historical = new Map(session.items.map(item => [item.id, item]));
+  const confirmed = confirm(
+    `Restore stock counts from ${formatDate(session.createdAt)}?\n\n` +
+    `This creates a new working count. Previous session history stays unchanged. ` +
+    `Current item details, photos, pars, units, and locations are preserved. ` +
+    `Items added since that session will be marked Uncounted.`
+  );
+  if (!confirmed) return;
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction('items', 'readwrite');
+    const store = tx.objectStore('items');
+    current.forEach(item => {
+      const old = historical.get(item.id);
+      store.put({ ...item, stock: old ? old.stock : null });
+    });
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Restore was not completed.'));
+  });
+  $('sessionsDialog').close();
+  await showTab('allItemsView');
+  alert('The selected counts are now the current working inventory. The saved previous session was not changed.');
+}
+async function exportPurchaseList() {
+  const items = (await allItems())
+    .filter(item => item.stock !== null && need(item) > 0)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  $('printDate').textContent = new Date().toLocaleDateString();
+  $('printPurchaseItems').innerHTML = items.length
+    ? items.map(item => `<tr><td>${escapeHTML(item.name)}</td><td>${escapeHTML(zoneName(item.zone))}</td><td>${fmt(need(item))} ${escapeHTML(item.unit)}</td></tr>`).join('')
+    : '<tr><td colspan="3">No counted shortages.</td></tr>';
+  window.print();
+}
+
 function zoneName(id) {
   const zone = zones.find(z => z.id === id);
   if (zone) return zone.name;
@@ -259,12 +367,10 @@ $('itemSearch').addEventListener('input', async () => renderAllItems(await allIt
 document.querySelectorAll('.tab').forEach(button => button.onclick = () => showTab(button.dataset.tab));
 $('closeDialog').onclick = $('cancelDialog').onclick = () => $('itemDialog').close();
 $('closeCount').onclick = () => $('countDialog').close();
-$('resetBtn').onclick = async () => {
-  if (!confirm('Delete all locally saved inventory items and photos on this device? This cannot be undone.')) return;
-  const transaction = db.transaction('items', 'readwrite');
-  transaction.objectStore('items').clear();
-  transaction.oncomplete = () => showTab('mapView');
-};
+$('newInventoryBtn').onclick = startNewInventory;
+$('sessionsBtn').onclick = async () => { await renderSessions(); $('sessionsDialog').showModal(); };
+$('closeSessions').onclick = () => $('sessionsDialog').close();
+$('exportPdfBtn').onclick = exportPurchaseList;
 
 (async () => {
   await openDB();
