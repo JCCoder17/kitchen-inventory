@@ -77,3 +77,26 @@ input,select{width:100%;padding:11px;border:1px solid #cbd5cd;border-radius:9px;
   .directory-actions .pill{margin-right:auto}
   .panel{padding:12px}
 }
+
+
+/* Inventory sessions and purchase-list printing */
+.inventory-controls{margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.inventory-controls h3{margin:0 0 3px;font-size:15px}
+.control-actions{display:flex;gap:8px;flex-wrap:wrap}
+.session-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.session-card:last-child{border-bottom:0}
+.session-card small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.session-card button{white-space:nowrap}
+#printPurchase{display:none}
+@media(max-width:520px){.inventory-controls{align-items:flex-start}.control-actions{width:100%}.control-actions button{flex:1}.session-card{align-items:flex-start;flex-direction:column}.session-card button{width:100%}}
+@media print{
+  body{background:#fff;color:#111;font:12pt/1.4 Arial,sans-serif}
+  body *{visibility:hidden!important}
+  #printPurchase,#printPurchase *{visibility:visible!important}
+  #printPurchase{display:block!important;position:absolute;left:0;top:0;width:100%;padding:0}
+  #printPurchase h1{font-size:20pt;margin:0 0 8px}
+  #printPurchase p{margin:0 0 18px}
+  #printPurchase table{width:100%;border-collapse:collapse}
+  #printPurchase th,#printPurchase td{border:1px solid #999;padding:8px;text-align:left}
+  #printPurchase th{background:#eee!important}
+}
