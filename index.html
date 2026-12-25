@@ -14,7 +14,7 @@
 <body>
 <header>
   <div><h1>Kitchen Inventory</h1><p>Visual, zone-based stock count</p></div>
-  <button class="secondary" id="resetBtn" type="button">Reset demo data</button>
+
 </header>
 <main>
   <nav class="tabs" aria-label="Main navigation">
@@ -41,6 +41,13 @@
 
   <section id="allItemsView" class="hidden">
     <div class="topline"><div><h2>All inventory items</h2><p class="sub">Alphabetical directory of every item and its current count.</p></div><button id="allAddBtn" type="button">＋ Add item</button></div>
+    <section class="inventory-controls panel">
+      <div><h3>Inventory Controls</h3><p class="sub">Save completed counts and begin a fresh inventory without rebuilding the item catalog.</p></div>
+      <div class="control-actions">
+        <button id="newInventoryBtn" type="button">Start New Inventory</button>
+        <button id="sessionsBtn" class="secondary" type="button">Previous Inventory Sessions</button>
+      </div>
+    </section>
     <div class="panel">
       <label class="search-label" for="itemSearch">Search by item name</label>
       <input id="itemSearch" type="search" placeholder="For example, chicken breast" autocomplete="off">
@@ -50,7 +57,7 @@
   </section>
 
   <section id="ordersView" class="hidden">
-    <div class="topline"><div><h2>Purchase list</h2><p class="sub">Shortages are calculated from par minus counted stock.</p></div></div>
+    <div class="topline"><div><h2>Purchase list</h2><p class="sub">Shortages are calculated from par minus counted stock. Uncounted items are excluded.</p></div><button id="exportPdfBtn" type="button">Export PDF</button></div>
     <div class="panel"><div id="orderItems"></div></div>
   </section>
 </main>
@@ -80,6 +87,21 @@
     <div class="modal-actions"><button type="button" class="secondary" id="clearCount">Mark uncounted</button><button type="submit">Save count</button></div>
   </form>
 </dialog>
+
+<dialog id="sessionsDialog">
+  <div class="modal-head"><b>Previous Inventory Sessions</b><button class="secondary" id="closeSessions" type="button">✕</button></div>
+  <div class="modal-body">
+    <p class="note">Saved sessions are historical records. Restoring one copies its stock counts into the current inventory; it does not modify the saved session.</p>
+    <div id="sessionsList"></div>
+  </div>
+</dialog>
+
+<section id="printPurchase" aria-hidden="true">
+  <h1>Kitchen Purchase List</h1>
+  <p>Generated: <span id="printDate"></span></p>
+  <table><thead><tr><th>Item</th><th>Kitchen location</th><th>Quantity to purchase</th></tr></thead>
+  <tbody id="printPurchaseItems"></tbody></table>
+</section>
 
 <script src="./app.js"></script>
 <script>
