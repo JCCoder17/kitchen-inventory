@@ -1,0 +1,12 @@
+
+{
+  "name": "Kitchen Inventory",
+  "short_name": "Kitchen Stock",
+  "description": "Visual kitchen inventory and grocery ordering tracker.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f6f8",
+  "theme_color": "#1d3557"
+}
