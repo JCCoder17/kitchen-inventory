@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#243b35">
+<meta name="description" content="Visual, zone-based kitchen inventory and grocery ordering tracker.">
 <title>Kitchen Inventory</title>
-<link rel="stylesheet" href="styles.css">
-  <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#1d3557">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./styles.css">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
 <body>
 <header><div><h1>Kitchen Inventory</h1><p>Visual, zone-based stock count · Draft 1</p></div><button class="secondary" id="resetBtn">Reset demo data</button></header>
 <main>
 <section id="mapView">
 <div class="topline"><div><h2>Kitchen map</h2><p class="sub">Choose a storage zone to view or count its items.</p></div><button id="newItemBtn">＋ Add item</button></div>
-<div class="stats"><div class="stat"><b id="zoneCount">44</b> zones</div><div class="stat"><b id="itemCount">0</b> items</div><div class="stat"><b id="countedCount">0</b> counted</div><div class="stat"><b id="needCount">0</b> items to order</div></div>
+<div class="stats"><div class="stat"><b id="zoneCount">32</b> zones</div><div class="stat"><b id="itemCount">0</b> items</div><div class="stat"><b id="countedCount">0</b> counted</div><div class="stat"><b id="needCount">0</b> items to order</div></div>
 <div class="map">
 <section class="unit freezer"><h3>❄ Freezer <small>5 shelves</small></h3><div class="zone-list" id="freezerZones"></div></section>
-<section class="unit fridge"><h3>▣ Double-door refrigerator <small>18 zones</small></h3><div class="shelf"><div class="shelf-label">INTERIOR · 6 SHELVES</div><div class="fridge-interior" id="fridgeShelves"></div></div><div class="row"><div><div class="shelf-label">LEFT DOOR · 6</div><div class="zone-list" id="leftDoor"></div></div><div><div class="shelf-label">RIGHT DOOR · 6</div><div class="zone-list" id="rightDoor"></div></div></div></section>
+<section class="unit fridge"><h3>▣ Double-door refrigerator <small>6 interior shelves</small></h3><div class="shelf"><div class="shelf-label">INTERIOR · 6 SHELVES</div><div class="fridge-interior" id="fridgeShelves"></div></div></section>
 <section class="unit pantry"><h3>▤ Pantry <small>5 shelves × 4 sections</small></h3><div id="pantryShelves"></div></section>
 </div>
 <div class="spice"><b>🌶 Spice zone</b><p class="sub">A dedicated inventory zone for spices stored in the pantry.</p><button class="zone" data-zone="spices">Open spice zone <small>Separate logical zone</small></button></div>
@@ -55,8 +56,8 @@
 <p class="note">Enter 0 when the item has been counted and none remains. Leave it uncounted if you have not checked it.</p>
 <div class="modal-actions"><button type="button" class="secondary" id="clearCount">Mark uncounted</button><button type="submit">Save count</button></div>
 </form></dialog>
-<script src="app.js"></script>
-  <script>
+<script src="./app.js"></script>
+<script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js")
@@ -69,4 +70,5 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
-</body></html>
+</body>
+</html>
