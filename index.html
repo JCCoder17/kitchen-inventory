@@ -12,62 +12,79 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
 <body>
-<header><div><h1>Kitchen Inventory</h1><p>Visual, zone-based stock count · Draft 1</p></div><button class="secondary" id="resetBtn">Reset demo data</button></header>
+<header>
+  <div><h1>Kitchen Inventory</h1><p>Visual, zone-based stock count</p></div>
+  <button class="secondary" id="resetBtn" type="button">Reset demo data</button>
+</header>
 <main>
-<section id="mapView">
-<div class="topline"><div><h2>Kitchen map</h2><p class="sub">Choose a storage zone to view or count its items.</p></div><button id="newItemBtn">＋ Add item</button></div>
-<div class="stats"><div class="stat"><b id="zoneCount">32</b> zones</div><div class="stat"><b id="itemCount">0</b> items</div><div class="stat"><b id="countedCount">0</b> counted</div><div class="stat"><b id="needCount">0</b> items to order</div></div>
-<div class="map">
-<section class="unit freezer"><h3>❄ Freezer <small>5 shelves</small></h3><div class="zone-list" id="freezerZones"></div></section>
-<section class="unit fridge"><h3>▣ Double-door refrigerator <small>6 interior shelves</small></h3><div class="shelf"><div class="shelf-label">INTERIOR · 6 SHELVES</div><div class="fridge-interior" id="fridgeShelves"></div></div></section>
-<section class="unit pantry"><h3>▤ Pantry <small>5 shelves × 4 sections</small></h3><div id="pantryShelves"></div></section>
-</div>
-<div class="spice"><b>🌶 Spice zone</b><p class="sub">A dedicated inventory zone for spices stored in the pantry.</p><button class="zone" data-zone="spices">Open spice zone <small>Separate logical zone</small></button></div>
-</section>
-<section id="zoneView" class="hidden">
-<div class="topline"><div><button class="secondary" id="backBtn">← Kitchen map</button><h2 id="zoneTitle" style="margin-top:12px">Zone</h2><p class="sub" id="zoneSubtitle"></p></div><button id="zoneAddBtn">＋ Add item</button></div>
-<div class="panel"><div id="zoneItems"></div></div>
-</section>
-<section id="ordersView" class="hidden">
-<div class="topline"><div><h2>Grocery / To Order</h2><p class="sub">Shortages are calculated from par minus counted stock.</p></div><button class="secondary" id="backMap2">Kitchen map</button></div>
-<div class="panel"><div id="orderItems"></div></div>
-</section>
-<div class="tabs"><button class="tab active" data-tab="mapView">Kitchen map</button><button class="tab secondary" data-tab="ordersView">To order</button></div>
+  <nav class="tabs" aria-label="Main navigation">
+    <button class="tab active" data-tab="mapView" type="button">Kitchen Map</button>
+    <button class="tab secondary" data-tab="allItemsView" type="button">All Items</button>
+    <button class="tab secondary" data-tab="ordersView" type="button">Purchase List</button>
+  </nav>
+
+  <section id="mapView">
+    <div class="topline"><div><h2>Kitchen map</h2><p class="sub">Choose a storage zone to view or count its items.</p></div><button id="newItemBtn" type="button">＋ Add item</button></div>
+    <div class="stats"><div class="stat"><b id="zoneCount">32</b> zones</div><div class="stat"><b id="itemCount">0</b> items</div><div class="stat"><b id="countedCount">0</b> counted</div><div class="stat"><b id="needCount">0</b> items to order</div></div>
+    <div class="map">
+      <section class="unit freezer"><h3>❄ Freezer <small>5 shelves</small></h3><div class="zone-list" id="freezerZones"></div></section>
+      <section class="unit fridge"><h3>▣ Refrigerator <small>6 interior shelves</small></h3><div class="shelf"><div class="shelf-label">INTERIOR · 6 SHELVES</div><div class="fridge-interior" id="fridgeShelves"></div></div></section>
+      <section class="unit pantry"><h3>▤ Pantry <small>5 shelves × 4 sections</small></h3><div id="pantryShelves"></div></section>
+    </div>
+    <div class="spice"><b>🌶 Spice zone</b><p class="sub">A dedicated inventory zone for spices stored in the pantry.</p><button class="zone" data-zone="spices" type="button">Open spice zone <small>Separate logical zone</small></button></div>
+  </section>
+
+  <section id="zoneView" class="hidden">
+    <div class="topline"><div><button class="secondary" id="backBtn" type="button">← Kitchen map</button><h2 id="zoneTitle" class="section-title">Zone</h2><p class="sub" id="zoneSubtitle"></p></div><button id="zoneAddBtn" type="button">＋ Add item</button></div>
+    <div class="panel"><div id="zoneItems"></div></div>
+  </section>
+
+  <section id="allItemsView" class="hidden">
+    <div class="topline"><div><h2>All inventory items</h2><p class="sub">Alphabetical directory of every item and its current count.</p></div><button id="allAddBtn" type="button">＋ Add item</button></div>
+    <div class="panel">
+      <label class="search-label" for="itemSearch">Search by item name</label>
+      <input id="itemSearch" type="search" placeholder="For example, chicken breast" autocomplete="off">
+      <p class="note" id="searchSummary" aria-live="polite"></p>
+      <div id="allItemsList"></div>
+    </div>
+  </section>
+
+  <section id="ordersView" class="hidden">
+    <div class="topline"><div><h2>Purchase list</h2><p class="sub">Shortages are calculated from par minus counted stock.</p></div></div>
+    <div class="panel"><div id="orderItems"></div></div>
+  </section>
 </main>
+
 <dialog id="itemDialog">
-<div class="modal-head"><b id="dialogTitle">Add inventory item</b><button class="secondary" id="closeDialog">✕</button></div>
-<form id="itemForm" class="modal-body">
-<input type="hidden" id="editId">
-<label for="itemName">Item name</label><input id="itemName" required placeholder="e.g. Long-grain rice">
-<div class="row"><div><label for="par">Par quantity</label><input id="par" type="number" min="0" step="0.01" required placeholder="e.g. 4"></div><div><label for="unit">Unit</label><input id="unit" required placeholder="bags, jars, bottles…"></div></div>
-<label for="fraction">Quantity increments</label><select id="fraction"><option value="1">Whole units</option><option value="0.5">½ units</option><option value="0.25">¼ units</option><option value="0.125">⅛ units</option><option value="0.01">Custom / decimals</option></select>
-<label for="zoneSelect">Designated storage zone</label><select id="zoneSelect" required></select>
-<label for="photo">Take or choose actual item photo</label><input id="photo" type="file" accept="image/*" capture="environment">
-<img id="photoPreview" class="photo-preview hidden" alt="Selected item photo">
-<p class="note">Photos are saved on this device with the inventory data. Camera availability depends on the browser and device permissions.</p>
-<div class="modal-actions"><button type="button" class="secondary" id="cancelDialog">Cancel</button><button type="submit">Save item</button></div>
-</form></dialog>
+  <div class="modal-head"><b id="dialogTitle">Add inventory item</b><button class="secondary" id="closeDialog" type="button">✕</button></div>
+  <form id="itemForm" class="modal-body">
+    <input type="hidden" id="editId">
+    <label for="itemName">Item name</label><input id="itemName" required placeholder="e.g. Long-grain rice">
+    <div class="row"><div><label for="par">Par quantity</label><input id="par" type="number" min="0" step="0.01" required placeholder="e.g. 4"></div><div><label for="unit">Unit</label><input id="unit" required placeholder="bags, jars, bottles…"></div></div>
+    <label for="fraction">Quantity increments</label><select id="fraction"><option value="1">Whole units</option><option value="0.5">½ units</option><option value="0.25">¼ units</option><option value="0.125">⅛ units</option><option value="0.01">Custom / decimals</option></select>
+    <label for="zoneSelect">Designated storage zone</label><select id="zoneSelect" required></select>
+    <label for="photo">Take or choose actual item photo</label><input id="photo" type="file" accept="image/*" capture="environment">
+    <img id="photoPreview" class="photo-preview hidden" alt="Selected item photo">
+    <p class="note">Photos are saved on this device with the inventory data. Camera availability depends on browser and device permissions.</p>
+    <div class="modal-actions"><button type="button" class="secondary" id="cancelDialog">Cancel</button><button type="submit">Save item</button></div>
+  </form>
+</dialog>
+
 <dialog id="countDialog">
-<div class="modal-head"><b id="countTitle">Count item</b><button class="secondary" id="closeCount">✕</button></div>
-<form id="countForm" class="modal-body">
-<input type="hidden" id="countId">
-<p class="sub" id="countPar"></p>
-<label for="stock">Current stock quantity</label><input id="stock" type="number" min="0" step="0.01" required placeholder="Enter 0 if none remains">
-<p class="note">Enter 0 when the item has been counted and none remains. Leave it uncounted if you have not checked it.</p>
-<div class="modal-actions"><button type="button" class="secondary" id="clearCount">Mark uncounted</button><button type="submit">Save count</button></div>
-</form></dialog>
+  <div class="modal-head"><b id="countTitle">Count item</b><button class="secondary" id="closeCount" type="button">✕</button></div>
+  <form id="countForm" class="modal-body">
+    <input type="hidden" id="countId">
+    <p class="sub" id="countPar"></p>
+    <label for="stock">Current stock quantity</label><input id="stock" type="number" min="0" step="0.01" required placeholder="Enter 0 if none remains">
+    <p class="note">Enter 0 when the item has been counted and none remains. Leave it uncounted if you have not checked it.</p>
+    <div class="modal-actions"><button type="button" class="secondary" id="clearCount">Mark uncounted</button><button type="submit">Save count</button></div>
+  </form>
+</dialog>
+
 <script src="./app.js"></script>
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(registration => {
-        console.log("PWA service worker registered:", registration.scope);
-      })
-      .catch(error => {
-        console.error("Service worker registration failed:", error);
-      });
-  });
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(console.error));
 }
 </script>
 </body>
